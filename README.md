@@ -108,4 +108,30 @@ questions and the desks' answers were written for this course.
 
 ## Homework 5 solution
 
-(Write your report here: see the handout.)
+### Task 1 — Self-improving analyst
+
+```mermaid
+flowchart TD
+    A[Generic initial instructions] --> B[Baseline check score]
+    B --> C[Score incumbent on learn]
+    C --> D[Select diverse mistakes and successful controls]
+    D --> E[Creative LLM infers general conventions]
+    E --> F[Score candidate on check]
+    F --> G{Strict improvement?}
+    G -->|Yes| H[Keep candidate and invalidate learn cache]
+    G -->|No| I[Keep incumbent and cached learn results]
+    H --> J{Stop condition met?}
+    I --> J
+    J -->|No| C
+    J -->|Yes| K[Final held-out test]
+```
+
+The optimizer sees up to four failures per question kind, preferentially from different reports, alongside successful controls. It compares competing interpretations of the desk's numerical conventions across examples, distinguishing arithmetic and extraction errors from convention errors. It proposes a complete standalone set of instructions without copying company-specific examples or numbers. A candidate is retained only if its check accuracy strictly exceeds the incumbent's; rejected candidates do not invalidate the cached learning results. The loop stops after at most five attempts, when the validation score reaches 100% after a scored candidate, or when the call/time guard prevents another attempt. With 80 learning and 100 check questions and one model invocation per answer, the worst-case planned optimization cost is 1,005 model calls, below the 1,500-call limit. The analyst uses program-aided arithmetic: the model returns a numerical expression and a fallback estimate, and the supplied safe calculator evaluates a valid expression without premature rounding. The test set is not consulted during optimization.
+
+### Task 2 — Public-desk evaluation
+
+A real run is required before reporting scores or learned conventions. The workflow generates this section from `history.csv`, `results.csv` and `best_instructions.txt`. No measured result is claimed before execution.
+
+### Task 3 — Reflection
+
+See [Reflection: Guidelines for Human–AI Collaboration](REFLECTION.md).
